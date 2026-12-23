@@ -15,6 +15,113 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
+
+  // Delete Task Function
+  Future<void> deleteTask(int index) async {
+
+    // Selected task title
+    String taskTitle = tasks[index].title;
+
+    // Confirmation Dialog
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: AppColors.surface,
+
+          title: Text(
+            'Delete Task?',
+            style: AppTextStyles.screenTitle,
+          ),
+
+          content: Text(
+            'Are you sure you want to delete "$taskTitle"?',
+            style: AppTextStyles.bodySecondary,
+          ),
+
+          actions: [
+
+            // Cancel Button
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context, false);
+              },
+              child: Text(
+                'Cancel',
+                style: AppTextStyles.button.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+
+            // Confirm Delete Button
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context, true);
+              },
+              child: Text(
+                'Delete',
+                style: AppTextStyles.button.copyWith(
+                  color: AppColors.highPriority,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    // Delete Task
+    if (confirm == true && mounted) {
+
+      setState(() {
+        tasks.removeAt(index);
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Task deleted successfully!',
+            style: AppTextStyles.body.copyWith(
+              color: AppColors.textOnMint,
+            ),
+          ),
+          backgroundColor: AppColors.primaryDark,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  /// Edit Task Function
+Future<void> editTask(int index) async {
+
+  final result = await Navigator.push<bool>(
+    context,
+    MaterialPageRoute(
+      builder: (context) => AddTaskScreen(
+        task: tasks[index],
+      ),
+    ),
+  );
+
+  if (result == true && mounted) {
+    setState(() {});
+  }
+}
+
+  // Priority Color
+  Color getPriorityColor(String priority) {
+
+    if (priority == 'High') {
+      return AppColors.highPriority;
+    } else if (priority == 'Medium') {
+      return AppColors.mediumPriority;
+    } else {
+      return AppColors.lowPriority;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
 
@@ -49,19 +156,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
 
-                    const Row(
+                    Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
 
                         Text(
                           'Hello, Natasha 👋',
-                          style: TextStyle(
-                            fontSize: 16,
+                          style: AppTextStyles.greeting.copyWith(
                             color: AppColors.primaryDark,
                           ),
                         ),
 
-                        CircleAvatar(
+                        const CircleAvatar(
                           radius: 24,
                           backgroundColor: AppColors.surface,
                           child: Icon(
@@ -75,7 +181,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 15),
 
                     Text(
-                      'You Have 20\nTasks in This\nMonth',
+                      'You Have ${tasks.length}\nTasks in This\nMonth',
                       style: AppTextStyles.dashboardHeadline.copyWith(
                         color: AppColors.textOnMint,
                       ),
@@ -113,9 +219,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
+
                         CircleAvatar(
                           backgroundColor: AppColors.mediumPriority,
-                          child: Icon(
+                          child: const Icon(
                             Icons.assignment,
                             color: AppColors.textOnMint,
                           ),
@@ -128,7 +235,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           style: AppTextStyles.label,
                         ),
 
-                        Text(
+                        const Text(
                           'To-Do',
                           style: AppTextStyles.label,
                         ),
@@ -147,9 +254,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
+
                         CircleAvatar(
                           backgroundColor: AppColors.lowPriority,
-                          child: Icon(
+                          child: const Icon(
                             Icons.autorenew,
                             color: AppColors.textOnMint,
                           ),
@@ -181,9 +289,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
+
                         CircleAvatar(
                           backgroundColor: AppColors.completed,
-                          child: Icon(
+                          child: const Icon(
                             Icons.check_circle,
                             color: AppColors.textOnMint,
                           ),
@@ -196,7 +305,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           style: AppTextStyles.label,
                         ),
 
-                        Text(
+                        const Text(
                           'Done',
                           style: AppTextStyles.label,
                         ),
@@ -236,6 +345,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: AppColors.textOnMint,
+                      textStyle: AppTextStyles.button,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
                         vertical: 12,
@@ -276,7 +386,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       vertical: 8,
                     ),
 
-                    color: AppColors.pending,
+                    color: AppColors.cardBackground,
 
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
@@ -289,56 +399,123 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
 
+                          // Status and Action Buttons
                           Row(
                             mainAxisAlignment:
                                 MainAxisAlignment.spaceBetween,
                             children: [
 
-                              Text(
-                                tasks[index].isCompleted
-                                    ? 'Completed'
-                                    : 'On Going',
-                                style: AppTextStyles.label.copyWith(
-                                  color: AppColors.textOnMint,
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+
+                                decoration: BoxDecoration(
+                                  color: tasks[index].isCompleted
+                                      ? AppColors.completed
+                                      : AppColors.pending,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+
+                                child: Text(
+                                  tasks[index].isCompleted
+                                      ? 'Completed'
+                                      : 'On Going',
+
+                                  style: AppTextStyles.chip,
                                 ),
                               ),
 
-                              // Complete Checkbox
-                              Checkbox(
-                                value: tasks[index].isCompleted,
+                              Row(
+                                children: [
 
-                                onChanged: (value) {
-                                  setState(() {
-                                    tasks[index].isCompleted =
-                                        value ?? false;
-                                  });
-                                },
+                                  // Complete Checkbox
+                                  Checkbox(
+                                    value: tasks[index].isCompleted,
+
+                                    activeColor: AppColors.primary,
+
+                                    checkColor: AppColors.textOnMint,
+
+                                    onChanged: (value) {
+                                      setState(() {
+                                        tasks[index].isCompleted =
+                                            value ?? false;
+                                      });
+                                    },
+                                  ),
+
+                                  // Edit Button
+                                  IconButton(
+                                    onPressed: () {
+                                      editTask(index);
+                                    },
+
+                                    icon: const Icon(
+                                      Icons.edit_outlined,
+                                      color: AppColors.primary,
+                                    ),
+
+                                    tooltip: 'Edit Task',
+                                  ),
+
+                                  // Delete Button
+                                  IconButton(
+                                    onPressed: () {
+                                      deleteTask(index);
+                                    },
+
+                                    icon: const Icon(
+                                      Icons.delete_outline,
+                                      color: AppColors.highPriority,
+                                    ),
+
+                                    tooltip: 'Delete Task',
+                                  ),
+                                ],
                               ),
                             ],
                           ),
 
                           const SizedBox(height: 12),
 
+                          // Task Title
                           Text(
                             tasks[index].title,
-                            style: AppTextStyles.taskTitle,
+                            style: AppTextStyles.taskTitle.copyWith(
+                              color: AppColors.textPrimary,
+                            ),
                           ),
 
                           const SizedBox(height: 5),
 
+                          // Task Description
                           Text(
                             tasks[index].description,
-                            style: AppTextStyles.bodySecondary.copyWith(
-                              color: AppColors.textOnMint,
-                            ),
+                            style: AppTextStyles.bodySecondary,
                           ),
 
                           const SizedBox(height: 10),
 
                           // Priority
-                          Text(
-                            'Priority: ${tasks[index].priority}',
-                            style: AppTextStyles.chip,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+
+                            decoration: BoxDecoration(
+                              color: getPriorityColor(
+                                tasks[index].priority,
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+
+                            child: Text(
+                              'Priority: ${tasks[index].priority}',
+                              style: AppTextStyles.chip,
+                            ),
                           ),
 
                           // Due Date
@@ -351,7 +528,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               '${tasks[index].dueDate!.month}/'
                               '${tasks[index].dueDate!.year}',
 
-                              style: AppTextStyles.chip,
+                              style: AppTextStyles.caption.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                           ],
                         ],
@@ -360,6 +539,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   );
                 },
               ),
+
+              const SizedBox(height: 20),
             ],
           ),
         ),
